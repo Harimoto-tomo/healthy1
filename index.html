@@ -16,8 +16,8 @@
     --paper:#fbf8f1;          /* 宣纸色 */
     --gold:#b9923c;           /* 鎏金 */
     --china:#a02c2c;          /* 中国红 */
-    --card:rgba(255,255,255,.10);
-    --card-border:rgba(255,255,255,.45);
+    --card:rgba(255,255,255,.06);
+    --card-border:rgba(255,255,255,.40);
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
@@ -48,8 +48,8 @@
   .bg-scrim{
     position:fixed;inset:0;z-index:-1;
     background:
-      radial-gradient(130% 100% at 50% 12%, rgba(251,248,241,.03), rgba(251,248,241,.22) 82%),
-      linear-gradient(180deg, rgba(251,248,241,.08), rgba(251,248,241,.22));
+      radial-gradient(130% 100% at 50% 12%, rgba(251,248,241,.02), rgba(251,248,241,.14) 84%),
+      linear-gradient(180deg, rgba(251,248,241,.04), rgba(251,248,241,.14));
   }
 
   /* —— 动态背景画布 —— */
@@ -71,8 +71,8 @@
     position:relative;border:1px solid color-mix(in srgb, var(--gold) 55%, transparent);
     border-radius:18px;
     background:var(--card);
-    backdrop-filter:blur(10px) saturate(1.6);
-    -webkit-backdrop-filter:blur(10px) saturate(1.6);
+    backdrop-filter:blur(8px) saturate(1.65);
+    -webkit-backdrop-filter:blur(8px) saturate(1.65);
     box-shadow:0 24px 60px rgba(30,30,30,.20), inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.22);
     overflow:hidden;
     animation:frameIn .8s cubic-bezier(.2,.7,.2,1) both;
@@ -111,7 +111,7 @@
   .season-dot{
     width:34px;height:34px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);
     display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;
-    background:rgba(255,255,255,.18);transition:transform .25s, box-shadow .25s, border-color .25s;
+    background:rgba(255,255,255,.10);transition:transform .25s, box-shadow .25s, border-color .25s;
   }
   .season-dot.active{transform:scale(1.14);border-color:var(--accent);box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 42%,transparent)}
   .season-dot.auto{width:auto;padding:0 12px;font-size:12px;letter-spacing:1px;border-radius:17px}
@@ -134,7 +134,7 @@
   }
   .streak .num.gold{color:var(--gold)}
   .streak .lbl{font-size:11px;color:#5a5a50;letter-spacing:1px;margin-top:5px}
-  .streak .cell{min-width:64px;padding:10px 8px;border-radius:14px;background:rgba(255,255,255,.16);border:1px solid var(--card-border)}
+  .streak .cell{min-width:64px;padding:10px 8px;border-radius:14px;background:rgba(255,255,255,.10);border:1px solid var(--card-border)}
 
   .btn{
     position:relative;display:inline-block;margin-top:16px;padding:15px 46px;
@@ -158,7 +158,7 @@
   .after-check{margin-top:14px;font-size:13px;color:var(--accent-deep);letter-spacing:1px;min-height:20px}
 
   /* —— 日历 —— */
-  .panel{margin:22px 20px 0;padding:16px 14px;border-radius:16px;background:rgba(255,255,255,.18);border:1px solid var(--card-border);position:relative;z-index:2}
+  .panel{margin:22px 20px 0;padding:16px 14px;border-radius:16px;background:rgba(255,255,255,.10);border:1px solid var(--card-border);position:relative;z-index:2}
   .panel h3{
     font-family:"STSong","SimSun",serif;font-size:14px;letter-spacing:2px;color:var(--ink);
     display:flex;align-items:center;gap:8px;margin-bottom:12px;
@@ -186,7 +186,7 @@
   .kepu{margin:22px 20px 0;position:relative;z-index:2}
   .tip-card{
     padding:16px 16px 14px;border-radius:16px;overflow:hidden;position:relative;
-    background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,rgba(255,255,255,.12)),rgba(255,255,255,.18));
+    background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 28%,rgba(255,255,255,.06)),rgba(255,255,255,.10));
     border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);
   }
   .tip-card .tag{
@@ -199,7 +199,7 @@
 
   .season-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
   .sc{
-    padding:13px 12px;border-radius:14px;background:rgba(255,255,255,.15);
+    padding:13px 12px;border-radius:14px;background:rgba(255,255,255,.08);
     border:1px solid var(--card-border);cursor:pointer;transition:transform .2s, box-shadow .2s;
     position:relative;overflow:hidden;
   }
