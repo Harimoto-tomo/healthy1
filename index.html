@@ -34,6 +34,24 @@
     position:relative;
     transition:background 1.2s ease;
   }
+  /* —— 四季实景背景 —— */
+  .bg-layer{
+    position:fixed;inset:0;z-index:-2;
+    background-size:cover;background-position:center;
+    opacity:0;transition:opacity 1.6s ease;will-change:opacity,transform;
+  }
+  .bg-layer.show{opacity:1;animation:kenburns 28s ease-in-out infinite alternate}
+  @keyframes kenburns{
+    from{transform:scale(1) translate3d(0,0,0)}
+    to{transform:scale(1.13) translate3d(1.5%, -1.5%, 0)}
+  }
+  .bg-scrim{
+    position:fixed;inset:0;z-index:-1;
+    background:
+      radial-gradient(130% 100% at 50% 12%, rgba(251,248,241,.22), rgba(251,248,241,.62) 78%),
+      linear-gradient(180deg, rgba(251,248,241,.42), rgba(251,248,241,.66));
+  }
+
   /* —— 动态背景画布 —— */
   #flow,#particles{position:fixed;inset:0;pointer-events:none;z-index:0}
   #flow{opacity:.9}#particles{opacity:.95}
@@ -211,6 +229,11 @@
 </style>
 </head>
 <body>
+  <div class="bg-layer" style="background-image:url('season-spring.jpg')"></div>
+  <div class="bg-layer" style="background-image:url('season-summer.jpg')"></div>
+  <div class="bg-layer" style="background-image:url('season-autumn.jpg')"></div>
+  <div class="bg-layer" style="background-image:url('season-winter.jpg')"></div>
+  <div class="bg-scrim"></div>
   <canvas id="flow"></canvas>
   <canvas id="particles"></canvas>
 
@@ -383,6 +406,9 @@ function applyTheme(){
   flowColor = `rgb(${s.ink[0]},${s.ink[1]},${s.ink[2]})`;
   particlePalette = s.pColor;
   particleType = s.particle;
+  // 切换四季实景背景（淡入淡出 + 缓慢漂移）
+  const idx = currentSeasonIndex();
+  document.querySelectorAll('.bg-layer').forEach((el,i)=> el.classList.toggle('show', i===idx));
   $('seasonWord').textContent = `${s.icon}  ${s.key} · ${s.word}`;
   // 徽章高亮
   document.querySelectorAll('.season-dot').forEach(d=>{
