@@ -1,25 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>flowpath</title>
+<title>flowpath · 自律方案生成器</title>
 <style>
   @font-face {
     font-family: 'Helvetica Now Text';
     src: url('https://db.onlinewebfonts.com/c/08e020de1811ec4489f82d1247a42c09?family=Helvetica+Now+Text');
-    font-weight: 100 900;
-    font-style: normal;
-    font-display: swap;
+    font-weight: 100 900; font-style: normal; font-display: swap;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  * { font-family: 'Helvetica Now Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-  html, body { height: 100%; }
+  * { font-family: 'Helvetica Now Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+  html { scroll-behavior: smooth; }
+  body { background: #0e0a08; color: #fff; min-height: 100vh; }
 
-  .hero-wrap { height: 100vh; width: 100%; overflow: hidden; position: relative; display: flex; flex-direction: column; color: #fff; }
-
-  .bg { position: absolute; inset: 0; background:
-    radial-gradient(85% 60% at 50% 0%, rgba(255,255,255,0.09), transparent 60%),
+  /* 全局暗色渐变背景 */
+  .bg { position: fixed; inset: 0; z-index: -1; background:
+    radial-gradient(85% 60% at 50% 0%, rgba(255,255,255,0.07), transparent 60%),
+    radial-gradient(60% 50% at 85% 100%, rgba(255,255,255,0.04), transparent 60%),
     linear-gradient(160deg, #1f1712, #2C221C 55%, #0e0a08); }
 
   /* —— liquid glass —— */
@@ -30,197 +29,353 @@
     -webkit-backdrop-filter: blur(4px);
     border: none;
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
-    position: relative;
-    overflow: hidden;
+    position: relative; overflow: hidden;
   }
   .liquid-glass::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1.4px;
+    content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.4px;
     background: linear-gradient(180deg,
       rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 20%,
       rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%,
       rgba(255,255,255,0.15) 80%, rgba(255,255,255,0.45) 100%);
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
+    -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
   }
+  .card { border-radius: 1.25rem; padding: 1.5rem; }
+  .glass-card { background: rgba(255,255,255,0.03); border-radius: 1.25rem; padding: 1.5rem; border: 1px solid rgba(255,255,255,0.08); }
 
   /* —— nav —— */
   .nav { position: relative; z-index: 10; width: 100%; padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; }
-  @media (min-width: 640px) { .nav { padding: 1.25rem 1.5rem; } }
   @media (min-width: 768px) { .nav { padding: 1.25rem 3rem; } }
-  @media (min-width: 1024px) { .nav { padding: 1.25rem 4rem; } }
+  .logo { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+  .logo span { color: #fff; font-size: 1.18rem; font-weight: 500; letter-spacing: -0.02em; }
+  .nav-links { display: none; align-items: center; gap: 1.5rem; }
+  @media (min-width: 768px) { .nav-links { display: flex; } }
+  .nav-links a { color: rgba(255,255,255,0.85); font-size: 0.875rem; text-decoration: none; }
+  .nav-links a:hover { color: #fff; }
+  .nav-cta { display: inline-flex; align-items: center; border-radius: 9999px; padding: 0.5rem 1.25rem; color: #fff; font-size: 0.875rem; font-weight: 500; text-decoration: none; }
 
-  .logo { display: flex; align-items: center; gap: 0.625rem; text-decoration: none; }
-  .logo span { color: #fff; font-size: 1.125rem; font-weight: 500; letter-spacing: -0.025em; }
-  @media (min-width: 640px) { .logo span { font-size: 1.25rem; } }
-
-  .desktop-nav { display: none; align-items: center; gap: 0.25rem; }
-  @media (min-width: 768px) { .desktop-nav { display: flex; } }
-
-  .nav-item { position: relative; }
-  .nav-btn { display: flex; align-items: center; gap: 0.25rem; padding: 0.5rem 0.75rem; color: rgba(255,255,255,0.9); font-size: 0.875rem; font-weight: 500; background: none; border: none; cursor: pointer; }
-  .nav-btn:hover { color: #fff; }
-  .nav-btn .chev { width: 0.875rem; height: 0.875rem; transition: transform 0.3s; }
-  .nav-item.open .chev { transform: rotate(180deg); }
-
-  .dropdown { position: absolute; top: 100%; left: 0; min-width: 160px; border-radius: 0.75rem; padding: 0.75rem 0.5rem; box-shadow: 0 20px 50px rgba(0,0,0,0.35); display: none; z-index: 30; }
-  .nav-item.open .dropdown { display: block; animation: dropdown-in 0.2s ease-out; }
-  .dropdown a { display: block; color: rgba(255,255,255,0.8); font-size: 0.875rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; text-decoration: none; }
-  .dropdown a:hover { color: #fff; background: rgba(255,255,255,0.05); }
-
-  .desktop-cta { display: none; align-items: center; gap: 0.75rem; }
-  @media (min-width: 768px) { .desktop-cta { display: flex; } }
-  .cta-link { color: rgba(255,255,255,0.9); font-size: 0.875rem; font-weight: 500; text-decoration: none; }
-  .cta-link:hover { color: #fff; }
-  .cta-btn { display: inline-flex; align-items: center; border-radius: 9999px; padding: 0.5rem 1.25rem; color: #fff; font-size: 0.875rem; font-weight: 500; text-decoration: none; }
-
-  .mobile-toggle { display: flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; position: relative; background: none; border: none; cursor: pointer; }
-  @media (min-width: 768px) { .mobile-toggle { display: none; } }
-  .mobile-toggle svg { position: absolute; width: 1.5rem; height: 1.5rem; color: #fff; transition: all 0.3s; }
-  .mobile-toggle .icon-x { opacity: 0; transform: scale(0.5) rotate(-90deg); }
-  .mobile-toggle.open .icon-menu { opacity: 0; transform: scale(0.5) rotate(90deg); }
-  .mobile-toggle.open .icon-x { opacity: 1; transform: scale(1) rotate(0); }
-
-  .mobile-menu { display: none; position: absolute; top: 100%; left: 1rem; right: 1rem; margin-top: 0.5rem; background: rgba(44,34,28,0.95); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border-radius: 1rem; padding: 1.5rem; z-index: 30; }
-  .mobile-menu.open { display: block; animation: menu-in 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-  .mobile-menu .mm-label { color: #fff; font-size: 0.875rem; font-weight: 500; padding: 0.5rem 0; }
-  .mobile-menu a { display: block; color: rgba(255,255,255,0.7); font-size: 0.875rem; padding: 0.375rem 0 0.375rem 1rem; border-radius: 0.5rem; text-decoration: none; }
-  .mobile-menu a:hover { color: #fff; }
-  .mobile-menu .mm-footer { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 0.75rem; }
-
-  /* —— hero content —— */
-  .hero-content { position: relative; z-index: 10; flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 4rem 1.25rem 0; }
-  @media (min-width: 640px) { .hero-content { padding: 5rem 1.5rem 0; } }
-  @media (min-width: 768px) { .hero-content { padding: 6rem 3rem 0; } }
-  .hero-inner { text-align: center; max-width: 48rem; }
-
-  h1 { color: #fff; line-height: 1.05; letter-spacing: -0.02em; font-size: 1.875rem; }
-  @media (min-width: 640px) { h1 { font-size: 2.25rem; } }
-  @media (min-width: 768px) { h1 { font-size: 3rem; } }
-  @media (min-width: 1024px) { h1 { font-size: 3.75rem; } }
-  @media (min-width: 1280px) { h1 { font-size: 4.5rem; } }
-  h1 .dim { color: rgba(255,255,255,0.6); }
-
-  .sub { color: rgba(255,255,255,0.8); font-size: 0.875rem; line-height: 1.625; max-width: 28rem; margin: 1.5rem auto 0; }
-  @media (min-width: 640px) { .sub { font-size: 1rem; margin-top: 2rem; } }
-  @media (min-width: 768px) { .sub { font-size: 1.125rem; } }
-
-  .cta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 1.5rem; }
-  @media (min-width: 640px) { .cta-row { gap: 1rem; margin-top: 2rem; } }
-  .btn-solid { display: inline-flex; align-items: center; padding: 0.625rem 1.25rem; background: #fff; color: #111827; font-size: 0.875rem; font-weight: 600; border-radius: 9999px; text-decoration: none; }
+  /* —— hero —— */
+  .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 6rem 1.25rem 4rem; text-align: center; }
+  .hero-inner { max-width: 48rem; }
+  h1 { line-height: 1.05; letter-spacing: -0.02em; font-size: 2.5rem; }
+  @media (min-width: 640px) { h1 { font-size: 3.25rem; } }
+  @media (min-width: 1024px) { h1 { font-size: 4.5rem; } }
+  h1 .dim { color: rgba(255,255,255,0.55); }
+  .hero-sub { color: rgba(255,255,255,0.8); font-size: 1rem; line-height: 1.7; max-width: 32rem; margin: 1.5rem auto 0; }
+  .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; margin-top: 2rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.75rem 1.5rem; border-radius: 9999px; font-size: 0.95rem; font-weight: 600; text-decoration: none; cursor: pointer; border: none; }
+  .btn-solid { background: #fff; color: #111827; }
   .btn-solid:hover { background: rgba(255,255,255,0.9); }
-  .btn-glass { display: inline-flex; align-items: center; padding: 0.625rem 1.25rem; font-size: 0.875rem; font-weight: 600; border-radius: 9999px; text-decoration: none; color: #fff; }
+  .btn-glass { color: #fff; }
   .btn-glass:hover { background: rgba(255,255,255,0.1); }
-  @media (min-width: 640px) { .btn-solid, .btn-glass { padding: 0.75rem 1.5rem; } }
 
-  @keyframes dropdown-in { from { opacity: 0; transform: translateY(-4px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
-  @keyframes menu-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  /* —— 生成器 —— */
+  .section { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem; }
+  .section-title { font-size: 1.75rem; letter-spacing: -0.01em; margin-bottom: 0.5rem; }
+  .section-sub { color: rgba(255,255,255,0.65); font-size: 0.95rem; margin-bottom: 1.75rem; }
+  .field { margin-bottom: 1.75rem; }
+  .field-label { font-size: 0.85rem; color: rgba(255,255,255,0.7); margin-bottom: 0.75rem; letter-spacing: 0.02em; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .chip { padding: 0.6rem 1.1rem; border-radius: 9999px; font-size: 0.9rem; cursor: pointer; border: 1px solid rgba(255,255,255,0.14); color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.02); transition: all .2s; }
+  .chip:hover { border-color: rgba(255,255,255,0.4); }
+  .chip.on { background: #fff; color: #111827; border-color: #fff; }
+
+  .seg { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .seg-opt { padding: 0.6rem 1.2rem; border-radius: 0.75rem; font-size: 0.9rem; cursor: pointer; border: 1px solid rgba(255,255,255,0.14); color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.02); transition: all .2s; }
+  .seg-opt:hover { border-color: rgba(255,255,255,0.4); }
+  .seg-opt.on { background: #fff; color: #111827; border-color: #fff; }
+
+  .gen-btn { width: 100%; padding: 1rem; border-radius: 9999px; font-size: 1.05rem; font-weight: 600; cursor: pointer; border: none; color: #fff; }
+  .gen-btn:hover { background: rgba(255,255,255,0.1); }
+
+  /* —— 结果 —— */
+  #result { display: none; }
+  .result-goal { font-size: 1.3rem; line-height: 1.6; margin-bottom: 1.5rem; }
+  .result-goal b { color: #fff; }
+  .grid2 { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1rem; }
+  @media (min-width: 768px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+  .card-title { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 1rem; }
+
+  .sched-row { display: flex; gap: 0.9rem; padding: 0.7rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .sched-row:last-child { border-bottom: none; }
+  .sched-t { width: 7rem; flex-shrink: 0; color: rgba(255,255,255,0.55); font-size: 0.85rem; }
+  .sched-task { font-size: 0.95rem; }
+
+  .habit { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0; cursor: pointer; }
+  .habit input { width: 1.1rem; height: 1.1rem; accent-color: #fff; cursor: pointer; }
+  .habit .h-name { font-size: 0.95rem; flex: 1; }
+  .habit .h-area { font-size: 0.75rem; color: rgba(255,255,255,0.5); }
+  .habit.done .h-name { text-decoration: line-through; color: rgba(255,255,255,0.5); }
+
+  .milestone { padding: 0.8rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .milestone:last-child { border-bottom: none; }
+  .ms-head { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.95rem; }
+  .ms-days { color: rgba(255,255,255,0.5); font-weight: 400; font-size: 0.8rem; }
+  .ms-desc { color: rgba(255,255,255,0.65); font-size: 0.88rem; margin-top: 0.3rem; line-height: 1.5; }
+
+  .progress-bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 0.8rem; }
+  .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, #fff, rgba(255,255,255,0.6)); transition: width .3s; }
+  .progress-note { display: flex; justify-content: space-between; font-size: 0.8rem; color: rgba(255,255,255,0.55); margin-top: 0.5rem; }
+
+  .reset-btn { margin-top: 1.5rem; width: 100%; padding: 0.8rem; border-radius: 9999px; background: none; border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.7); font-size: 0.9rem; cursor: pointer; }
+  .reset-btn:hover { color: #fff; border-color: rgba(255,255,255,0.4); }
+
+  footer { text-align: center; padding: 3rem 1.25rem; color: rgba(255,255,255,0.4); font-size: 0.85rem; }
 </style>
 </head>
 <body>
-  <section class="hero-wrap">
-    <div class="bg"></div>
+  <div class="bg"></div>
 
-    <nav class="nav">
-      <a class="logo" href="#">
-        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-          <path d="M11 5 L20 14 L11 23 L2 14 Z" fill="white" fill-opacity="0.9"/>
-          <path d="M17 5 L26 14 L17 23 L8 14 Z" fill="white" fill-opacity="0.5"/>
-        </svg>
-        <span>flowpath</span>
-      </a>
+  <nav class="nav">
+    <a class="logo" href="#">
+      <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M11 5 L20 14 L11 23 L2 14 Z" fill="white" fill-opacity="0.9"/>
+        <path d="M17 5 L26 14 L17 23 L8 14 Z" fill="white" fill-opacity="0.5"/>
+      </svg>
+      <span>flowpath</span>
+    </a>
+    <div class="nav-links">
+      <a href="#generator">生成方案</a>
+      <a href="#result">我的方案</a>
+    </div>
+    <a class="nav-cta liquid-glass" href="#generator">开始</a>
+  </nav>
 
-      <div class="desktop-nav">
-        <div class="nav-item">
-          <button class="nav-btn">Product
-            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="dropdown liquid-glass">
-            <a href="#">Connections</a><a href="#">Workflows</a><a href="#">Insights</a>
-          </div>
-        </div>
-        <div class="nav-item">
-          <button class="nav-btn">Solutions
-            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="dropdown liquid-glass">
-            <a href="#">Guides</a><a href="#">Use cases</a><a href="#">API reference</a>
-          </div>
-        </div>
-        <div class="nav-item">
-          <button class="nav-btn">About
-            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="dropdown liquid-glass">
-            <a href="#">Our story</a><a href="#">Open roles</a><a href="#">Reach us</a>
-          </div>
-        </div>
-        <div class="nav-item">
-          <button class="nav-btn">Plans</button>
-        </div>
-      </div>
-
-      <div class="desktop-cta">
-        <a class="cta-link" href="#">Log in</a>
-        <a class="cta-btn liquid-glass" href="#">Try it free</a>
-      </div>
-
-      <button class="mobile-toggle" aria-label="Toggle menu">
-        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-        <svg class="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
-    </nav>
-
-    <div class="mobile-menu">
-      <div class="mm-label">Product</div>
-      <a href="#">Connections</a><a href="#">Workflows</a><a href="#">Insights</a>
-      <div class="mm-label">Solutions</div>
-      <a href="#">Guides</a><a href="#">Use cases</a><a href="#">API reference</a>
-      <div class="mm-label">About</div>
-      <a href="#">Our story</a><a href="#">Open roles</a><a href="#">Reach us</a>
-      <div class="mm-label">Plans</div>
-      <div class="mm-footer">
-        <a class="cta-link" href="#">Log in</a>
-        <a class="cta-btn liquid-glass" href="#">Try it free</a>
+  <header class="hero">
+    <div class="hero-inner">
+      <h1>设计你的<br />自律方案。<span class="dim">从今天</span><br /><span class="dim">开始。</span></h1>
+      <p class="hero-sub">Flowpath 帮你把目标拆成每日作息与可执行的习惯，一键生成专属自律方案，一步步坚持到底。</p>
+      <div class="hero-cta">
+        <a class="btn btn-solid" href="#generator">开始制定方案</a>
+        <a class="btn btn-glass liquid-glass" href="#result">查看我的方案</a>
       </div>
     </div>
+  </header>
 
-    <div class="hero-content">
-      <div class="hero-inner">
-        <h1>
-          Bridge the<br />
-          gaps. <span class="dim">Ditch the</span><br />
-          <span class="dim">grindwork.</span>
-        </h1>
-        <p class="sub">Flowpath unifies your complete wellness tools, so your crew spends less energy plugging gaps and more on real progress.</p>
-        <div class="cta-row">
-          <a class="btn-solid" href="#">Begin your journey</a>
-          <a class="btn-glass liquid-glass" href="#">See it live</a>
+  <section class="section" id="generator">
+    <h2 class="section-title">生成你的自律方案</h2>
+    <p class="section-sub">选择你的目标与偏好，Flowpath 会为你生成一套可执行的自律方案。</p>
+
+    <div class="glass-card">
+      <div class="field">
+        <div class="field-label">目标领域（可多选）</div>
+        <div class="chips" id="areas">
+          <span class="chip" data-a="学习">📚 学习</span>
+          <span class="chip" data-a="健身">💪 健身</span>
+          <span class="chip" data-a="早起">🌅 早起</span>
+          <span class="chip" data-a="阅读">📖 阅读</span>
+          <span class="chip" data-a="戒手机">📵 戒手机</span>
+          <span class="chip" data-a="工作">💼 工作</span>
         </div>
       </div>
+
+      <div class="field">
+        <div class="field-label">每日可投入时长</div>
+        <div class="seg" id="time">
+          <span class="seg-opt" data-v="30分钟">30 分钟</span>
+          <span class="seg-opt on" data-v="1小时">1 小时</span>
+          <span class="seg-opt" data-v="2小时">2 小时</span>
+          <span class="seg-opt" data-v="3小时">3 小时+</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">计划周期</div>
+        <div class="seg" id="days">
+          <span class="seg-opt" data-v="7">7 天</span>
+          <span class="seg-opt on" data-v="21">21 天</span>
+          <span class="seg-opt" data-v="30">30 天</span>
+          <span class="seg-opt" data-v="90">90 天</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">执行强度</div>
+        <div class="seg" id="intensity">
+          <span class="seg-opt" data-v="轻松">轻松</span>
+          <span class="seg-opt on" data-v="适中">适中</span>
+          <span class="seg-opt" data-v="严格">严格</span>
+        </div>
+      </div>
+
+      <button class="gen-btn liquid-glass" id="genBtn">生成我的方案 →</button>
     </div>
   </section>
 
-  <script>
-    // 桌面下拉：hover 打开
-    document.querySelectorAll('.nav-item').forEach(function (item) {
-      item.addEventListener('mouseenter', function () {
-        if (item.querySelector('.dropdown')) item.classList.add('open');
-      });
-      item.addEventListener('mouseleave', function () { item.classList.remove('open'); });
+  <section class="section" id="result">
+    <h2 class="section-title">我的自律方案</h2>
+    <div class="glass-card result-goal" id="goalText"></div>
+
+    <div class="grid2">
+      <div class="glass-card">
+        <div class="card-title">每日作息表</div>
+        <div id="schedule"></div>
+      </div>
+      <div class="glass-card">
+        <div class="card-title">里程碑</div>
+        <div id="milestones"></div>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="card-title">习惯清单（点击打卡）</div>
+      <div id="habits"></div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+      <div class="progress-note"><span id="progText">0 / 0</span><span id="progPct">0%</span></div>
+    </div>
+
+    <button class="reset-btn" id="resetBtn">重新生成方案</button>
+  </section>
+
+  <footer>flowpath · 让自律成为习惯</footer>
+
+<script>
+/* ================= 数据 ================= */
+const AREAS = {
+  学习: { icon:'📚', habits:['专注学习','整理笔记','每日复盘'] },
+  健身: { icon:'💪', habits:['运动30分钟','拉伸放松'] },
+  早起: { icon:'🌅', habits:['固定时间起床','晨间规划'] },
+  阅读: { icon:'📖', habits:['阅读30分钟','读书笔记'] },
+  戒手机:{ icon:'📵', habits:['睡前1小时不看手机','专注时段勿扰'] },
+  工作: { icon:'💼', habits:['深度工作','任务清单'] },
+};
+const LEVEL = { 轻松:1, 适中:2, 严格:3 };
+const AREA_NAMES = ['学习','健身','早起','阅读','戒手机','工作'];
+
+/* ================= 状态 ================= */
+const state = { areas: [], time: '1小时', days: '21', intensity: '适中', habits: [] };
+
+/* ================= 生成逻辑 ================= */
+function buildSchedule(areas){
+  const has = a => areas.includes(a);
+  const blocks = [];
+  if(has('早起')) blocks.push({ t:'06:30', task:'起床 + 晨间规划', icon:'🌅' });
+  const morning = [];
+  if(has('学习')) morning.push('专注学习');
+  if(has('工作')) morning.push('深度工作');
+  if(morning.length) blocks.push({ t:'09:00', task: morning.join(' · '), icon:'🧠' });
+  if(has('健身')) blocks.push({ t:'12:30', task:'运动锻炼', icon:'💪' });
+  const evening = [];
+  if(has('阅读')) evening.push('阅读');
+  evening.push('当日复盘');
+  blocks.push({ t:'20:30', task: evening.join(' · '), icon:'📖' });
+  if(has('戒手机')) blocks.push({ t:'22:30', task:'远离手机 + 放松', icon:'📵' });
+  return blocks;
+}
+
+function generate(){
+  const lvl = LEVEL[state.intensity] || 2;
+  const habits = [];
+  state.areas.forEach(a => {
+    AREAS[a].habits.slice(0, lvl).forEach(h => habits.push({ area:a, name:h, done:false }));
+  });
+  const phaseLen = Math.max(1, Math.round(Number(state.days)/3));
+  const milestones = [
+    { name:'适应期', days: phaseLen, desc:'低强度起步，先做到“每天出现”，不追求完美。' },
+    { name:'巩固期', days: phaseLen, desc:'逐步加量，固定时间固定动作，让习惯稳定下来。' },
+    { name:'冲刺期', days: Math.max(1, Number(state.days) - phaseLen*2), desc:'保持节奏，复盘成果，为长期自律打基础。' },
+  ];
+  return { schedule: buildSchedule(state.areas), habits, milestones };
+}
+
+/* ================= 渲染 ================= */
+function render(){
+  const plan = generate();
+  state.habits = plan.habits;
+  document.getElementById('goalText').innerHTML =
+    `在 <b>${state.days} 天</b> 里，养成 <b>${state.areas.map(a=>AREAS[a].icon+' '+a).join('、')}</b> 的自律习惯，每日投入约 <b>${state.time}</b>，强度 <b>${state.intensity}</b>。`;
+
+  document.getElementById('schedule').innerHTML = plan.schedule.map(b =>
+    `<div class="sched-row"><div class="sched-t">${b.t}</div><div class="sched-task">${b.icon} ${b.task}</div></div>`
+  ).join('') || '<div style="color:rgba(255,255,255,.5)">请先选择目标领域</div>';
+
+  document.getElementById('milestones').innerHTML = plan.milestones.map(m =>
+    `<div class="milestone"><div class="ms-head"><span>${m.name}</span><span class="ms-days">${m.days} 天</span></div><div class="ms-desc">${m.desc}</div></div>`
+  ).join('');
+
+  document.getElementById('habits').innerHTML = plan.habits.map((h,i) =>
+    `<label class="habit" data-i="${i}"><input type="checkbox" ${h.done?'checked':''}><span class="h-name">${h.name}</span><span class="h-area">${AREAS[h.area].icon}</span></label>`
+  ).join('') || '<div style="color:rgba(255,255,255,.5)">请先选择目标领域</div>';
+
+  updateProgress();
+}
+
+function updateProgress(){
+  const total = state.habits.length;
+  const done = state.habits.filter(h=>h.done).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progText').textContent = `${done} / ${total}`;
+  document.getElementById('progPct').textContent = pct + '%';
+}
+
+/* ================= 事件 ================= */
+function bindSeg(id, key){
+  document.querySelectorAll('#'+id+' .seg-opt').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      document.querySelectorAll('#'+id+' .seg-opt').forEach(x=>x.classList.remove('on'));
+      el.classList.add('on');
+      state[key] = el.dataset.v;
     });
-    // 移动端菜单：点击切换
-    var toggle = document.querySelector('.mobile-toggle');
-    var menu = document.querySelector('.mobile-menu');
-    toggle.addEventListener('click', function () {
-      toggle.classList.toggle('open');
-      menu.classList.toggle('open');
+  });
+}
+document.querySelectorAll('#areas .chip').forEach(el=>{
+  el.addEventListener('click', ()=>{
+    el.classList.toggle('on');
+    state.areas = [...document.querySelectorAll('#areas .chip.on')].map(x=>x.dataset.a);
+  });
+});
+bindSeg('time','time'); bindSeg('days','days'); bindSeg('intensity','intensity');
+
+document.getElementById('genBtn').addEventListener('click', ()=>{
+  if(!state.areas.length){ alert('请至少选择一个目标领域'); return; }
+  state.habits = [];
+  render();
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('result').scrollIntoView({ behavior:'smooth' });
+  save();
+});
+
+document.getElementById('habits').addEventListener('change', e=>{
+  const i = Number(e.target.closest('.habit').dataset.i);
+  state.habits[i].done = e.target.checked;
+  updateProgress();
+  save();
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(confirm('确定重新生成方案？当前打卡进度将清空。')){
+    localStorage.removeItem('flowpath_plan');
+    state.habits = [];
+    document.getElementById('result').style.display = 'none';
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+});
+
+/* ================= 持久化 ================= */
+function save(){
+  const data = { areas:state.areas, time:state.time, days:state.days, intensity:state.intensity, habits:state.habits };
+  localStorage.setItem('flowpath_plan', JSON.stringify(data));
+}
+function restore(){
+  try{
+    const d = JSON.parse(localStorage.getItem('flowpath_plan'));
+    if(!d || !d.areas || !d.areas.length) return;
+    state.areas = d.areas; state.time = d.time; state.days = d.days; state.intensity = d.intensity;
+    // 同步 UI 选中态
+    document.querySelectorAll('#areas .chip').forEach(x=>x.classList.toggle('on', state.areas.includes(x.dataset.a)));
+    ['time','days','intensity'].forEach(k=>{
+      document.querySelectorAll('#'+k+' .seg-opt').forEach(x=>x.classList.toggle('on', x.dataset.v === state[k]));
     });
-  </script>
+    const plan = generate();
+    plan.habits.forEach((h,i)=>{ h.done = d.habits[i] ? d.habits[i].done : false; });
+    state.habits = plan.habits;
+    render();
+    document.getElementById('result').style.display = 'block';
+  }catch(e){}
+}
+restore();
+</script>
 </body>
 </html>
