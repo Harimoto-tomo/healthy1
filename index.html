@@ -238,6 +238,11 @@
   /* 玻璃按钮（liquid-glass） */
   .liquid-glass{background:rgba(255,255,255,.01);background-blend-mode:luminosity;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:none;box-shadow:inset 0 1px 1px rgba(255,255,255,.1);position:relative;overflow:hidden}
   .liquid-glass::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.4px;background:linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.15) 20%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%, rgba(255,255,255,.15) 80%, rgba(255,255,255,.45) 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+  /* 分网页按钮 */
+  .subpage-btn{display:inline-flex;align-items:center;gap:8px;margin:0 auto 18px;padding:12px 34px;border-radius:9999px;color:#fff;font-size:14px;font-weight:600;letter-spacing:3px;text-decoration:none;cursor:pointer;transition:background .3s}
+  .subpage-btn:hover{background:rgba(255,255,255,.09)}
+  .subpage-arrow{transition:transform .3s}
+  .subpage-btn:hover .subpage-arrow{transform:translateX(4px)}
 </style>
 </head>
 <body>
@@ -329,6 +334,7 @@
 
       <footer>
         <div class="f-sep"></div>
+        <a class="subpage-btn liquid-glass" href="flowpath.html">进入分网页<span class="subpage-arrow">→</span></a>
         <div class="f-line">哈尔滨医科大学 · 健康科普宣传</div>
         <div class="f-line">谨怀 <b>伍连德先生</b> 防疫济世之精神</div>
         <div class="f-line" style="margin-top:4px;font-size:10.5px;opacity:.8">规律作息 · 均衡膳食 · 适量运动 · 心理平衡</div>
